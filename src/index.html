@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>牛了个牛 - 增强版</title>
+    <title>牛了个牛 - 轻松版</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body {
@@ -233,7 +233,7 @@
     
     <div class="header">
         <div class="title">🐮 牛了个牛 🐮</div>
-        <div class="subtitle">国潮风 · 增强版</div>
+        <div class="subtitle">轻松版 · 循序渐进</div>
     </div>
     
     <div class="info-bar">
@@ -260,17 +260,17 @@
             <button class="prop-btn" id="propUndo" onclick="useProp('undo')">
                 <span>↩️</span>
                 <span class="prop-label">返回</span>
-                <span class="prop-count" id="countUndo">3</span>
+                <span class="prop-count" id="countUndo">5</span>
             </button>
             <button class="prop-btn" id="propClear" onclick="useProp('clear')">
                 <span>💥</span>
                 <span class="prop-label">消除</span>
-                <span class="prop-count" id="countClear">2</span>
+                <span class="prop-count" id="countClear">3</span>
             </button>
             <button class="prop-btn" id="propShuffle" onclick="useProp('shuffle')">
                 <span>🔀</span>
                 <span class="prop-label">洗牌</span>
-                <span class="prop-count" id="countShuffle">1</span>
+                <span class="prop-count" id="countShuffle">2</span>
             </button>
         </div>
         
@@ -301,19 +301,21 @@
     </div>
 
     <script>
-        // 游戏配置 - 国潮风配色 + 丰富图案
+        // 游戏配置 - 减少卡片类型，降低难度
         const CONFIG = {
-            cardTypes: ['🐮', '🌾', '🚜', '🥛', '🧀', '🌻', '🏮', '🧧', '🥁', '🎋', '🍊', '🧨'],
+            cardTypes: ['🐮', '🌾', '🚜', '🥛', '🧀', '🌻'], // 6 种（原来 12 种）
             slotsCount: 7,
-            props: { undo: 3, clear: 2, shuffle: 1 }
+            props: { undo: 5, clear: 3, shuffle: 2 } // 增加道具数量
         };
 
-        // 关卡设计
+        // 关卡设计 - 更平缓的难度曲线
         const LEVELS = [
-            { name: '教学关', cards: 24, layers: 3, difficulty: 0.3 },
-            { name: '进阶关', cards: 48, layers: 4, difficulty: 0.5 },
-            { name: '挑战关', cards: 72, layers: 5, difficulty: 0.7 },
-            { name: '终极关', cards: 96, layers: 6, difficulty: 0.9 }
+            { name: '入门关', cards: 18, layers: 2, difficulty: 0.2 },   // 超简单
+            { name: '教学关', cards: 24, layers: 3, difficulty: 0.3 },   // 简单
+            { name: '进阶关', cards: 36, layers: 3, difficulty: 0.4 },   // 中等
+            { name: '挑战关', cards: 48, layers: 4, difficulty: 0.5 },   // 稍难
+            { name: '高手关', cards: 60, layers: 4, difficulty: 0.6 },   // 难
+            { name: '终极关', cards: 72, layers: 5, difficulty: 0.7 }    // 很难
         ];
 
         let gameState = {
@@ -323,15 +325,18 @@
             level: 0,
             score: 0,
             props: { ...CONFIG.props },
-            history: [] // 用于返回功能
+            history: []
         };
 
-        // 生成关卡布局
+        // 生成关卡布局 - 优化覆盖逻辑
         function generateLevel() {
             const level = LEVELS[Math.min(gameState.level, LEVELS.length - 1)];
             const cards = [];
             const totalCards = level.cards;
-            const cardsPerType = totalCards / CONFIG.cardTypes.length;
+            
+            // 确保卡片数量能被 3 整除
+            const adjustedCards = Math.floor(totalCards / 3) * 3;
+            const cardsPerType = adjustedCards / CONFIG.cardTypes.length;
             
             let cardList = [];
             CONFIG.cardTypes.forEach(type => {
@@ -341,26 +346,30 @@
             });
             cardList = shuffle(cardList);
 
-            // 多层布局生成
+            // 分层布局 - 更宽松的排列
             const positions = [];
             const baseWidth = 360;
             const cardWidth = 56;
-            const gap = 8;
+            const gap = 12; // 增加间距
             
             for (let layer = 0; layer < level.layers; layer++) {
-                const cardsInLayer = Math.floor(totalCards / level.layers);
+                const cardsInLayer = Math.floor(adjustedCards / level.layers);
                 const cols = Math.ceil(Math.sqrt(cardsInLayer * 1.5));
                 const rows = Math.ceil(cardsInLayer / cols);
                 
-                for (let i = 0; i < cardsInLayer && positions.length < totalCards; i++) {
+                for (let i = 0; i < cardsInLayer && positions.length < adjustedCards; i++) {
                     const col = i % cols;
                     const row = Math.floor(i / cols);
                     const offsetX = (baseWidth - (cols * (cardWidth + gap))) / 2;
-                    const offsetY = 30 + layer * 35;
+                    const offsetY = 40 + layer * 40; // 增加层间距
+                    
+                    // 添加随机偏移，但不要太重叠
+                    const randomX = (Math.random() - 0.5) * 8;
+                    const randomY = (Math.random() - 0.5) * 8;
                     
                     positions.push({
-                        x: offsetX + col * (cardWidth + gap) + Math.random() * 5,
-                        y: offsetY + row * (cardWidth + gap) + Math.random() * 5,
+                        x: offsetX + col * (cardWidth + gap) + randomX,
+                        y: offsetY + row * (cardWidth + gap) + randomY,
                         layer: layer
                     });
                 }
@@ -395,7 +404,7 @@
                 if (other.layer >= card.layer || other.id === card.id) return false;
                 const dx = Math.abs(other.x - card.x);
                 const dy = Math.abs(other.y - card.y);
-                return dx < 45 && dy < 45;
+                return dx < 40 && dy < 40; // 减小覆盖判定范围
             });
         }
 
@@ -449,7 +458,7 @@
             const card = gameState.cards.find(c => c.id === cardId);
             if (!card || card.covered) return;
             
-            // 保存历史（用于返回）
+            // 保存历史
             gameState.history.push({
                 cards: JSON.parse(JSON.stringify(gameState.cards)),
                 selectedCards: JSON.parse(JSON.stringify(gameState.selectedCards))
@@ -485,7 +494,6 @@
                         return true;
                     });
                     
-                    // 消除动画
                     matchedCards.forEach((_, i) => {
                         setTimeout(() => createParticles(), i * 100);
                     });
@@ -535,7 +543,6 @@
                 renderSlots();
                 showMessage('已撤回', 'win');
             } else if (type === 'clear' && gameState.selectedCards.length > 0) {
-                // 移除卡槽中数量最多的 3 张卡
                 const counts = {};
                 gameState.selectedCards.forEach(card => {
                     counts[card.type] = (counts[card.type] || 0) + 1;
@@ -550,7 +557,6 @@
                 renderSlots();
                 showMessage('已消除 3 张', 'win');
             } else if (type === 'shuffle' && gameState.cards.length > 0) {
-                // 重新打乱剩余卡片位置
                 const types = gameState.cards.map(c => c.type);
                 shuffle(types);
                 gameState.cards.forEach((card, i) => {
@@ -639,7 +645,7 @@
         }
 
         function restartLevel() {
-            gameState.score = Math.max(0, gameState.score - 50); // 扣分惩罚
+            gameState.score = Math.max(0, gameState.score - 50);
             document.getElementById('loseModal').classList.remove('show');
             initGame();
         }
@@ -647,7 +653,7 @@
         function nextLevel() {
             gameState.level++;
             if (gameState.level >= LEVELS.length) {
-                gameState.level = 0; // 循环
+                gameState.level = 0;
                 gameState.score = 0;
             }
             document.getElementById('winModal').classList.remove('show');
