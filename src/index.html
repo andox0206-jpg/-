@@ -2,183 +2,248 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>牛了个牛 - 原型演示</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>牛了个牛 - 增强版</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body {
-            font-family: 'Arial', sans-serif;
-            background: linear-gradient(135deg, #87CEEB 0%, #98FB98 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 20px;
+            padding: 15px;
+            overflow-x: hidden;
         }
-        
-        .header {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        
+        .header { text-align: center; margin-bottom: 15px; width: 100%; }
         .title {
-            font-size: 36px;
-            font-weight: bold;
-            color: #8B4513;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(45deg, #C41E3A, #D4AF37, #FFD700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(212, 175, 55, 0.5);
+            margin-bottom: 5px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        @keyframes glow { from { filter: brightness(1); } to { filter: brightness(1.3); } }
+        .subtitle { font-size: 14px; color: #a0a0a0; }
+        .info-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 400px;
             margin-bottom: 10px;
+            padding: 0 10px;
         }
-        
-        .subtitle {
-            font-size: 16px;
-            color: #556B2F;
-        }
-        
-        .game-container {
-            background: rgba(255,255,255,0.9);
+        .level-badge {
+            background: linear-gradient(45deg, #C41E3A, #8B0000);
+            color: #fff;
+            padding: 8px 16px;
             border-radius: 20px;
-            padding: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            font-weight: bold;
+            font-size: 14px;
+            box-shadow: 0 4px 15px rgba(196, 30, 58, 0.4);
+        }
+        .score { color: #D4AF37; font-size: 18px; font-weight: bold; }
+        .game-container {
+            background: linear-gradient(145deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
             max-width: 400px;
             width: 100%;
+            border: 1px solid rgba(255,255,255,0.1);
         }
-        
-        .game-area {
-            position: relative;
-            height: 350px;
-            margin-bottom: 20px;
-        }
-        
+        .game-area { position: relative; height: 380px; margin-bottom: 15px; overflow: hidden; }
         .card {
             position: absolute;
-            width: 50px;
-            height: 50px;
-            border-radius: 10px;
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 28px;
+            font-size: 30px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.3), inset 0 2px 0 rgba(255,255,255,0.2);
+            border: 3px solid rgba(255,255,255,0.3);
+            background: linear-gradient(145deg, #f5f5f5, #e0e0e0);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .card:active { transform: scale(0.95); }
+        .card:not(.disabled):hover { transform: scale(1.15) translateY(-5px); z-index: 100 !important; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+        .card.disabled { filter: brightness(0.5) grayscale(0.8); cursor: not-allowed; opacity: 0.6; }
+        .card.selected { animation: selectAnim 0.3s ease-out forwards; }
+        @keyframes selectAnim { to { transform: translateY(120px) scale(0.9); opacity: 0; } }
+        .card.match { animation: matchAnim 0.5s ease-out forwards; }
+        @keyframes matchAnim { 0% { transform: scale(1); } 50% { transform: scale(1.3); opacity: 1; } 100% { transform: scale(0); opacity: 0; } }
+        .slots-container {
+            background: linear-gradient(145deg, #1a1a2e, #0f0f1e);
+            border-radius: 15px;
+            padding: 12px;
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            min-height: 65px;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .slot {
+            width: 52px;
+            height: 52px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            border: 2px dashed rgba(255,255,255,0.2);
+            transition: all 0.3s;
+        }
+        .slot.filled {
+            background: linear-gradient(145deg, rgba(212, 175, 55, 0.2), rgba(196, 30, 58, 0.2));
+            border: 2px solid #D4AF37;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+            animation: slotFill 0.3s ease-out;
+        }
+        @keyframes slotFill { 0% { transform: scale(0.8); } 100% { transform: scale(1); } }
+        .props-bar {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        .prop-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            border: 2px solid rgba(255,255,255,0.2);
+            background: linear-gradient(145deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            color: #fff;
+            font-size: 24px;
             cursor: pointer;
             transition: all 0.2s;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-            border: 3px solid #fff;
-        }
-        
-        .card:hover {
-            transform: scale(1.1);
-            z-index: 100 !important;
-        }
-        
-        .card.disabled {
-            filter: brightness(0.6);
-            cursor: not-allowed;
-        }
-        
-        .card.selected {
-            transform: translateY(100px);
-        }
-        
-        .slots-container {
-            background: #8B4513;
-            border-radius: 15px;
-            padding: 15px;
             display: flex;
-            justify-content: center;
-            gap: 8px;
-            min-height: 70px;
-        }
-        
-        .slot {
-            width: 50px;
-            height: 50px;
-            background: rgba(255,255,255,0.3);
-            border-radius: 10px;
-            display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            font-size: 28px;
-            border: 2px dashed rgba(255,255,255,0.5);
+            position: relative;
         }
-        
-        .slot.filled {
-            background: rgba(255,255,255,0.8);
-            border: 2px solid #8B4513;
+        .prop-btn:active { transform: scale(0.9); }
+        .prop-btn:not(.disabled):hover { border-color: #D4AF37; box-shadow: 0 0 20px rgba(212, 175, 55, 0.4); }
+        .prop-btn.disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(1); }
+        .prop-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: linear-gradient(45deg, #C41E3A, #8B0000);
+            color: #fff;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 3px 7px;
+            border-radius: 10px;
+            border: 2px solid #fff;
         }
-        
-        .controls {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-            margin-top: 20px;
-        }
-        
+        .prop-label { font-size: 10px; color: #a0a0a0; margin-top: 2px; }
+        .controls { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
         .btn {
             padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .btn-restart { background: linear-gradient(45deg, #C41E3A, #8B0000); color: white; }
+        .btn-restart:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(196, 30, 58, 0.5); }
+        .btn-next { background: linear-gradient(45deg, #D4AF37, #FFD700); color: #1a1a2e; }
+        .btn-next:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5); }
+        .message {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+            margin-top: 12px;
+            min-height: 28px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        .win { color: #4CAF50; animation: pulse 0.5s infinite alternate; }
+        .lose { color: #F44336; }
+        @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+        .modal {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+        .modal.show { display: flex; animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-content {
+            background: linear-gradient(145deg, #1a1a2e, #0f0f1e);
+            border-radius: 25px;
+            padding: 40px;
+            text-align: center;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            max-width: 320px;
+        }
+        .modal-emoji { font-size: 64px; margin-bottom: 20px; animation: bounce 0.6s ease-out; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        .modal-title { font-size: 28px; font-weight: bold; color: #D4AF37; margin-bottom: 10px; }
+        .modal-text { color: #a0a0a0; margin-bottom: 25px; font-size: 16px; }
+        .modal-btn {
+            padding: 14px 32px;
             border: none;
             border-radius: 25px;
             font-size: 16px;
             font-weight: bold;
             cursor: pointer;
-            transition: all 0.2s;
+            background: linear-gradient(45deg, #D4AF37, #FFD700);
+            color: #1a1a2e;
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
         }
-        
-        .btn-restart {
-            background: #FF6B6B;
-            color: white;
-        }
-        
-        .btn-restart:hover {
-            background: #FF5252;
-            transform: scale(1.05);
-        }
-        
-        .message {
-            text-align: center;
-            font-size: 20px;
-            font-weight: bold;
-            color: #333;
-            margin-top: 15px;
-            min-height: 30px;
-        }
-        
-        .win {
-            color: #4CAF50;
-            animation: pulse 0.5s infinite alternate;
-        }
-        
-        .lose {
-            color: #F44336;
-        }
-        
-        @keyframes pulse {
-            from { transform: scale(1); }
-            to { transform: scale(1.1); }
-        }
-        
-        .layer-indicator {
+        .modal-btn:active { transform: scale(0.95); }
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+        .particle {
             position: absolute;
-            top: -30px;
-            left: 0;
-            font-size: 14px;
-            color: #666;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: fall 3s linear forwards;
         }
+        @keyframes fall { to { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
     </style>
 </head>
 <body>
+    <div class="particles" id="particles"></div>
+    
     <div class="header">
         <div class="title">🐮 牛了个牛 🐮</div>
-        <div class="subtitle">点击卡片 → 放入卡槽 → 3 个消除</div>
+        <div class="subtitle">国潮风 · 增强版</div>
+    </div>
+    
+    <div class="info-bar">
+        <div class="level-badge" id="levelBadge">第 1 关</div>
+        <div class="score" id="score">得分：0</div>
     </div>
     
     <div class="game-container">
         <div class="game-area" id="gameArea">
-            <div class="layer-indicator">第 1 层 (顶层)</div>
-            <!-- Cards will be generated by JS -->
+            <!-- Cards generated by JS -->
         </div>
         
         <div class="slots-container" id="slotsContainer">
@@ -191,33 +256,81 @@
             <div class="slot" data-index="6"></div>
         </div>
         
+        <div class="props-bar">
+            <button class="prop-btn" id="propUndo" onclick="useProp('undo')">
+                <span>↩️</span>
+                <span class="prop-label">返回</span>
+                <span class="prop-count" id="countUndo">3</span>
+            </button>
+            <button class="prop-btn" id="propClear" onclick="useProp('clear')">
+                <span>💥</span>
+                <span class="prop-label">消除</span>
+                <span class="prop-count" id="countClear">2</span>
+            </button>
+            <button class="prop-btn" id="propShuffle" onclick="useProp('shuffle')">
+                <span>🔀</span>
+                <span class="prop-label">洗牌</span>
+                <span class="prop-count" id="countShuffle">1</span>
+            </button>
+        </div>
+        
         <div class="message" id="message"></div>
         
         <div class="controls">
-            <button class="btn btn-restart" onclick="initGame()">🔄 重新开始</button>
+            <button class="btn btn-restart" onclick="restartLevel()">🔄 重玩本关</button>
+            <button class="btn btn-next" id="btnNext" onclick="nextLevel()" style="display:none;">➡️ 下一关</button>
+        </div>
+    </div>
+
+    <div class="modal" id="winModal">
+        <div class="modal-content">
+            <div class="modal-emoji">🎉</div>
+            <div class="modal-title">恭喜通关！</div>
+            <div class="modal-text" id="winText">第 1 关完成！</div>
+            <button class="modal-btn" onclick="nextLevel()">进入下一关</button>
+        </div>
+    </div>
+
+    <div class="modal" id="loseModal">
+        <div class="modal-content">
+            <div class="modal-emoji">😢</div>
+            <div class="modal-title">再接再厉</div>
+            <div class="modal-text">卡槽已满，再来一次！</div>
+            <button class="modal-btn" onclick="restartLevel()">重新挑战</button>
         </div>
     </div>
 
     <script>
-        // 游戏配置
+        // 游戏配置 - 国潮风配色 + 丰富图案
         const CONFIG = {
-            cardTypes: ['🐮', '🌾', '🚜', '🥛', '🧀', '🌻'],
+            cardTypes: ['🐮', '🌾', '🚜', '🥛', '🧀', '🌻', '🏮', '🧧', '🥁', '🎋', '🍊', '🧨'],
             slotsCount: 7,
-            layers: 3
+            props: { undo: 3, clear: 2, shuffle: 1 }
         };
-        
+
+        // 关卡设计
+        const LEVELS = [
+            { name: '教学关', cards: 24, layers: 3, difficulty: 0.3 },
+            { name: '进阶关', cards: 48, layers: 4, difficulty: 0.5 },
+            { name: '挑战关', cards: 72, layers: 5, difficulty: 0.7 },
+            { name: '终极关', cards: 96, layers: 6, difficulty: 0.9 }
+        ];
+
         let gameState = {
             cards: [],
             selectedCards: [],
-            isGameOver: false
+            isGameOver: false,
+            level: 0,
+            score: 0,
+            props: { ...CONFIG.props },
+            history: [] // 用于返回功能
         };
-        
+
         // 生成关卡布局
         function generateLevel() {
+            const level = LEVELS[Math.min(gameState.level, LEVELS.length - 1)];
             const cards = [];
-            const totalCards = 24; // 可被 3 整除
-            
-            // 每种卡片 4 个（2 组可消除）
+            const totalCards = level.cards;
             const cardsPerType = totalCards / CONFIG.cardTypes.length;
             
             let cardList = [];
@@ -226,59 +339,66 @@
                     cardList.push(type);
                 }
             });
-            
-            // 打乱顺序
             cardList = shuffle(cardList);
+
+            // 多层布局生成
+            const positions = [];
+            const baseWidth = 360;
+            const cardWidth = 56;
+            const gap = 8;
             
-            // 分层布局
-            const layerPositions = [
-                // 第 1 层 (顶层) - 6 张
-                [{x: 50, y: 20}, {x: 120, y: 20}, {x: 190, y: 20}, {x: 260, y: 20}, {x: 100, y: 80}, {x: 200, y: 80}],
-                // 第 2 层 - 9 张
-                [{x: 30, y: 120}, {x: 80, y: 120}, {x: 130, y: 120}, {x: 180, y: 120}, {x: 230, y: 120}, {x: 280, y: 120}, {x: 60, y: 170}, {x: 150, y: 170}, {x: 240, y: 170}],
-                // 第 3 层 (底层) - 9 张
-                [{x: 20, y: 220}, {x: 70, y: 220}, {x: 120, y: 220}, {x: 170, y: 220}, {x: 220, y: 220}, {x: 270, y: 220}, {x: 50, y: 270}, {x: 140, y: 270}, {x: 230, y: 270}]
-            ];
-            
+            for (let layer = 0; layer < level.layers; layer++) {
+                const cardsInLayer = Math.floor(totalCards / level.layers);
+                const cols = Math.ceil(Math.sqrt(cardsInLayer * 1.5));
+                const rows = Math.ceil(cardsInLayer / cols);
+                
+                for (let i = 0; i < cardsInLayer && positions.length < totalCards; i++) {
+                    const col = i % cols;
+                    const row = Math.floor(i / cols);
+                    const offsetX = (baseWidth - (cols * (cardWidth + gap))) / 2;
+                    const offsetY = 30 + layer * 35;
+                    
+                    positions.push({
+                        x: offsetX + col * (cardWidth + gap) + Math.random() * 5,
+                        y: offsetY + row * (cardWidth + gap) + Math.random() * 5,
+                        layer: layer
+                    });
+                }
+            }
+
             let cardIndex = 0;
-            layerPositions.forEach((positions, layerIndex) => {
-                positions.forEach((pos, idx) => {
-                    if (cardIndex < cardList.length) {
-                        cards.push({
-                            id: cardIndex,
-                            type: cardList[cardIndex],
-                            x: pos.x,
-                            y: pos.y,
-                            layer: layerIndex,
-                            covered: false
-                        });
-                        cardIndex++;
-                    }
-                });
+            positions.forEach((pos, idx) => {
+                if (cardIndex < cardList.length) {
+                    cards.push({
+                        id: cardIndex,
+                        type: cardList[cardIndex],
+                        x: pos.x,
+                        y: pos.y,
+                        layer: pos.layer,
+                        covered: false
+                    });
+                    cardIndex++;
+                }
             });
-            
+
             // 计算覆盖关系
             cards.forEach(card => {
                 card.covered = isCardCovered(card, cards);
             });
-            
+
             return cards;
         }
-        
-        // 判断卡片是否被覆盖
+
         function isCardCovered(card, allCards) {
             if (card.layer === 0) return false;
-            
             return allCards.some(other => {
                 if (other.layer >= card.layer || other.id === card.id) return false;
-                
                 const dx = Math.abs(other.x - card.x);
                 const dy = Math.abs(other.y - card.y);
-                return dx < 40 && dy < 40;
+                return dx < 45 && dy < 45;
             });
         }
-        
-        // 洗牌算法
+
         function shuffle(array) {
             for (let i = array.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
@@ -286,14 +406,10 @@
             }
             return array;
         }
-        
-        // 渲染游戏区域
+
         function renderGame() {
             const gameArea = document.getElementById('gameArea');
-            // 保留 layer-indicator
-            const indicator = gameArea.querySelector('.layer-indicator');
             gameArea.innerHTML = '';
-            if (indicator) gameArea.appendChild(indicator);
             
             gameState.cards.forEach(card => {
                 const cardEl = document.createElement('div');
@@ -309,9 +425,10 @@
                 
                 gameArea.appendChild(cardEl);
             });
+            
+            updatePropsUI();
         }
-        
-        // 渲染卡槽
+
         function renderSlots() {
             const slots = document.querySelectorAll('.slot');
             slots.forEach((slot, index) => {
@@ -324,40 +441,31 @@
                 }
             });
         }
-        
-        // 选择卡片
+
         function selectCard(cardId) {
             if (gameState.isGameOver) return;
-            if (gameState.selectedCards.length >= CONFIG.slotsCount) {
-                showMessage('卡槽已满！', 'lose');
-                return;
-            }
+            if (gameState.selectedCards.length >= CONFIG.slotsCount) return;
             
             const card = gameState.cards.find(c => c.id === cardId);
             if (!card || card.covered) return;
             
-            // 移动到卡槽
-            gameState.selectedCards.push(card);
-            
-            // 从游戏区移除
-            gameState.cards = gameState.cards.filter(c => c.id !== cardId);
-            
-            // 更新覆盖状态
-            gameState.cards.forEach(c => {
-                c.covered = isCardCovered(c, gameState.cards);
+            // 保存历史（用于返回）
+            gameState.history.push({
+                cards: JSON.parse(JSON.stringify(gameState.cards)),
+                selectedCards: JSON.parse(JSON.stringify(gameState.selectedCards))
             });
+            if (gameState.history.length > 10) gameState.history.shift();
+            
+            gameState.selectedCards.push(card);
+            gameState.cards = gameState.cards.filter(c => c.id !== cardId);
+            gameState.cards.forEach(c => { c.covered = isCardCovered(c, gameState.cards); });
             
             renderGame();
             renderSlots();
-            
-            // 检查消除
             checkMatch();
-            
-            // 检查胜利/失败
             checkGameEnd();
         }
-        
-        // 检查消除
+
         function checkMatch() {
             const counts = {};
             gameState.selectedCards.forEach(card => {
@@ -366,66 +474,186 @@
             
             Object.keys(counts).forEach(type => {
                 if (counts[type] >= 3) {
-                    // 消除 3 个
                     let removed = 0;
+                    const matchedCards = [];
                     gameState.selectedCards = gameState.selectedCards.filter(card => {
                         if (card.type === type && removed < 3) {
                             removed++;
+                            matchedCards.push(card);
                             return false;
                         }
                         return true;
                     });
+                    
+                    // 消除动画
+                    matchedCards.forEach((_, i) => {
+                        setTimeout(() => createParticles(), i * 100);
+                    });
+                    
+                    gameState.score += 10 * removed;
+                    updateScore();
                     showMessage('消除！+10 分', 'win');
                 }
             });
             
             renderSlots();
         }
-        
-        // 检查游戏结束
+
         function checkGameEnd() {
-            // 胜利：所有卡片消除
             if (gameState.cards.length === 0 && gameState.selectedCards.length === 0) {
-                showMessage('🎉 恭喜通关！🎉', 'win');
                 gameState.isGameOver = true;
+                const level = LEVELS[Math.min(gameState.level, LEVELS.length - 1)];
+                document.getElementById('winText').textContent = `${level.name}完成！得分：${gameState.score}`;
+                document.getElementById('winModal').classList.add('show');
+                document.getElementById('btnNext').style.display = 'inline-block';
+                createConfetti();
                 return;
             }
             
-            // 失败：卡槽满且无法消除
             if (gameState.selectedCards.length >= CONFIG.slotsCount) {
                 const counts = {};
                 gameState.selectedCards.forEach(card => {
                     counts[card.type] = (counts[card.type] || 0) + 1;
                 });
-                
                 const hasMatch = Object.values(counts).some(count => count >= 3);
                 if (!hasMatch) {
-                    showMessage('😢 游戏结束，再来一次！', 'lose');
                     gameState.isGameOver = true;
+                    document.getElementById('loseModal').classList.add('show');
                 }
             }
         }
-        
-        // 显示消息
+
+        function useProp(type) {
+            if (gameState.isGameOver || gameState.props[type] <= 0) return;
+            
+            if (type === 'undo' && gameState.history.length > 0) {
+                const lastState = gameState.history.pop();
+                gameState.cards = lastState.cards;
+                gameState.selectedCards = lastState.selectedCards;
+                gameState.props.undo--;
+                renderGame();
+                renderSlots();
+                showMessage('已撤回', 'win');
+            } else if (type === 'clear' && gameState.selectedCards.length > 0) {
+                // 移除卡槽中数量最多的 3 张卡
+                const counts = {};
+                gameState.selectedCards.forEach(card => {
+                    counts[card.type] = (counts[card.type] || 0) + 1;
+                });
+                const maxType = Object.keys(counts).reduce((a, b) => counts[a] > counts[b] ? a : b);
+                let removed = 0;
+                gameState.selectedCards = gameState.selectedCards.filter(card => {
+                    if (card.type === maxType && removed < 3) { removed++; return false; }
+                    return true;
+                });
+                gameState.props.clear--;
+                renderSlots();
+                showMessage('已消除 3 张', 'win');
+            } else if (type === 'shuffle' && gameState.cards.length > 0) {
+                // 重新打乱剩余卡片位置
+                const types = gameState.cards.map(c => c.type);
+                shuffle(types);
+                gameState.cards.forEach((card, i) => {
+                    card.type = types[i];
+                });
+                gameState.props.shuffle--;
+                renderGame();
+                showMessage('已洗牌', 'win');
+            }
+            
+            updatePropsUI();
+        }
+
+        function updatePropsUI() {
+            document.getElementById('countUndo').textContent = gameState.props.undo;
+            document.getElementById('countClear').textContent = gameState.props.clear;
+            document.getElementById('countShuffle').textContent = gameState.props.shuffle;
+            
+            document.getElementById('propUndo').classList.toggle('disabled', gameState.props.undo <= 0);
+            document.getElementById('propClear').classList.toggle('disabled', gameState.props.clear <= 0);
+            document.getElementById('propShuffle').classList.toggle('disabled', gameState.props.shuffle <= 0);
+        }
+
+        function updateScore() {
+            document.getElementById('score').textContent = `得分：${gameState.score}`;
+        }
+
         function showMessage(text, className) {
             const messageEl = document.getElementById('message');
             messageEl.textContent = text;
             messageEl.className = `message ${className}`;
+            setTimeout(() => { messageEl.textContent = ''; }, 1500);
         }
-        
-        // 初始化游戏
+
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + 'vw';
+                particle.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                particle.style.animationDelay = Math.random() * 0.5 + 's';
+                container.appendChild(particle);
+                setTimeout(() => particle.remove(), 3000);
+            }
+        }
+
+        function createConfetti() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 100; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + 'vw';
+                particle.style.background = ['#C41E3A', '#D4AF37', '#FFD700', '#4CAF50'][Math.floor(Math.random() * 4)];
+                particle.style.width = particle.style.height = (Math.random() * 10 + 5) + 'px';
+                particle.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                particle.style.animationDelay = Math.random() * 2 + 's';
+                particle.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                container.appendChild(particle);
+                setTimeout(() => particle.remove(), 5000);
+            }
+        }
+
         function initGame() {
+            const level = LEVELS[Math.min(gameState.level, LEVELS.length - 1)];
+            document.getElementById('levelBadge').textContent = `第 ${gameState.level + 1} 关 · ${level.name}`;
+            
             gameState = {
                 cards: generateLevel(),
                 selectedCards: [],
-                isGameOver: false
+                isGameOver: false,
+                level: gameState.level,
+                score: gameState.score,
+                props: gameState.level === 0 ? { ...CONFIG.props } : gameState.props,
+                history: []
             };
             
             document.getElementById('message').textContent = '';
+            document.getElementById('btnNext').style.display = 'none';
+            document.getElementById('winModal').classList.remove('show');
+            document.getElementById('loseModal').classList.remove('show');
+            
             renderGame();
             renderSlots();
+            updateScore();
         }
-        
+
+        function restartLevel() {
+            gameState.score = Math.max(0, gameState.score - 50); // 扣分惩罚
+            document.getElementById('loseModal').classList.remove('show');
+            initGame();
+        }
+
+        function nextLevel() {
+            gameState.level++;
+            if (gameState.level >= LEVELS.length) {
+                gameState.level = 0; // 循环
+                gameState.score = 0;
+            }
+            document.getElementById('winModal').classList.remove('show');
+            initGame();
+        }
+
         // 启动游戏
         initGame();
     </script>
